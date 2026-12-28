@@ -91,6 +91,8 @@ npm test
 
 Tests exercise the real Express app and PostgreSQL: create/read/update/delete, uniqueness, input validation, SQL-like text, missing rows, and CORS. Each run creates a randomly named temporary schema and removes only that schema afterward. Your directory's `public.users` records are preserved.
 
+Verified locally: all 8 Node test checks passed against PostgreSQL. The connected React app also passed a real browser create → refresh → update → delete round-trip; its temporary profile was removed afterward. `/health` reports a connected database, and `/users` contains the four sample profiles.
+
 ## Files to read
 
 - `src/server.js`: environment, startup, and graceful shutdown.
