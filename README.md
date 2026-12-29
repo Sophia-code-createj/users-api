@@ -57,4 +57,6 @@ The frontend [deployment checklist](https://github.com/Sophia-code-createj/sideq
 
 Assignment 6's real sign-in, joined profiles, profile create/edit, and author-linked post were verified before this refactor; see [that record](docs/assignment-6-validation.md). The refactored routes pass local regression checks. Render deployment succeeded on December 29, 2026. Health returned 200/configured:true; anonymous profiles returned 401; both Firebase origins passed CORS preflight with 204; a different origin was rejected with 403. A health response does not prove a live database query.
 
-The [Firebase frontend](https://disc-project-5183a.web.app) is also published. Its SPA routes and deployed JavaScript passed live HTTP checks, and the guest login page rendered correctly. Authenticated cross-origin verification is waiting for the owner to sign into the new production origin.
+The [Firebase frontend](https://disc-project-5183a.web.app) is also published. Its SPA routes and deployed JavaScript passed live HTTP checks. After the owner signed in, Chrome confirmed 200 responses from the real Render /users/profiles and /users/me endpoints. The directory displayed five joined profiles; individual and owned profiles, author-linked posts, saved people, session restoration, sign-out, and protected-route redirection passed live UI checks. See [the final validation record](docs/assignment-7-validation.md).
+
+Assignment 7's core requirements are complete. Render's Free instance can sleep after inactivity, so an initial request may be delayed and require retry.

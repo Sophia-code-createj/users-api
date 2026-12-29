@@ -33,8 +33,21 @@ The total is 32 automated checks plus five Hosting emulator HTTP checks. They in
 - Firebase project disc-project-5183a exists. Supabase's Site URL is https://disc-project-5183a.web.app; both exact Firebase /login redirects and local port-5173 /login redirects were saved.
 - The frontend's guarded production build passed with the actual Render URL. Its .env.production and .firebaserc remain ignored.
 
-## Remaining verification
+## Firebase Hosting verification
 
 Firebase CLI login and project listing succeeded after restarting the failed OAuth session. Firebase Hosting then reported release complete and Deploy complete for https://disc-project-5183a.web.app . Live checks of /, /saved, /my-profile, /students/5, and /login returned 200 with the exact deployed SPA index; the built JavaScript asset returned 200 with the correct MIME type, matched the local release, and pointed to the actual Render API. Chrome displayed the production guest sign-in form and Sign in/Sign up navigation after the protected home route redirected to login. No application console errors were observed.
 
-An authenticated Firebase → Render → Supabase query, saved people, session restoration, and sign-out still need to be checked after the owner signs into this new production origin. No live database-query or complete full-stack success is inferred from the public health endpoint or static Hosting checks.
+## Authenticated production verification
+
+The owner signed into the published Firebase site with the existing Supabase account. The following checks used the actual production services, without Auth/API fixtures or copied browser tokens:
+
+- The member navigation displayed My profile and Sign out. The directory loaded all five existing profiles and their joined biographies.
+- Searching Maya produced one result. A full page reload preserved the session and search URL, and Maya's detail page loaded her stored major, class year, and bio.
+- Saving Maya changed the Saved count from zero to one. Saved displayed Maya, and reloading the nested /saved route preserved both the login and bookmark.
+- Chrome's Network panel showed fetch responses of 200 OK for https://sidequest-users-api.onrender.com/users/profiles and /users/me, with successful 204 preflights. No bearer tokens were copied, logged, or added to source control.
+- My profile loaded the existing owned SideQuest Demo profile and editable form. Campus plans loaded the existing demonstration post with its author link.
+- The temporary bookmark was removed after the persistence check, restoring the original zero saved people. Existing profile/post data was preserved; creation, edits, and deletion were not repeated in this final pass.
+- Sign-out returned to /login?next=%2Fsaved, removed private content, and restored Sign in/Sign up navigation.
+- Direct navigation to /my-profile after sign-out redirected to /login?next=%2Fmy-profile and displayed the guest login form. The browser was left signed out after verification.
+
+Assignment 7's core implementation, Firebase/Render deployment, and authenticated production checks are complete. Render's Free instance can sleep after inactivity and delay initial requests; users can retry if a request times out. The live checks complement the automated suites rather than replacing them.
