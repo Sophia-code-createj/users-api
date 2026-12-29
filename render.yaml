@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: sidequest-users-api
+    runtime: node
+    plan: free
+    branch: hw-7
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: CLIENT_ORIGINS
+        sync: false

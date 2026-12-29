@@ -1,4 +1,4 @@
-import { pool } from "../src/db.js";
+import { pool } from "../src/config/postgres.js";
 
 // Fictional examples, inserted into our own database, never the workshop API.
 const users = [

@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { pool } from "../src/db.js";
+import { pool } from "../src/config/postgres.js";
 
 try {
   await pool.query(

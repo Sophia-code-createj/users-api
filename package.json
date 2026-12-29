@@ -13,9 +13,9 @@
     "db:down": "docker compose stop",
     "db:init": "node scripts/init-db.js",
     "db:seed": "node scripts/seed-db.js",
-    "dev": "node --watch src/server.js",
-    "start": "node src/server.js",
-    "test": "node --test test/api.test.js",
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "test": "node --test test/api.test.js test/deployment.test.js",
     "test:db": "node --test test/migration.test.js",
     "test:supabase": "node scripts/verify-supabase.js"
   },

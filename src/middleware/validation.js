@@ -1,4 +1,25 @@
-import { HttpError } from "./validation.js";
+import { HttpError } from "./errors.js";
+
+export function userId(value) {
+  if (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 2147483647)
+    throw new HttpError(400, "User ID must be a positive integer.");
+  return Number(value);
+}
+export function validateId(req, res, next) {
+  req.validatedId = userId(req.params.id);
+  next();
+}
+export function validateProfile(req, res, next) {
+  req.profileInput = profileBody(
+    req.body,
+    req.params.id === undefined ? null : userId(req.params.id),
+  );
+  next();
+}
+export function validatePost(req, res, next) {
+  req.postInput = postBody(req.body);
+  next();
+}
 
 export function profileBody(body, id = null) {
   if (!body || typeof body !== "object" || Array.isArray(body))
