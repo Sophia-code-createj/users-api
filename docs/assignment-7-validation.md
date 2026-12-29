@@ -21,8 +21,18 @@ The total is 32 automated checks plus five Hosting emulator HTTP checks. They in
 - .env.production.example documents the public frontend settings and server-only configuration. Actual .env files remain ignored.
 - A guarded frontend deployment command validates the live API URL before building/publishing.
 
-## Blocked on account access
+## Live deployment checks — December 29, 2026
 
-The user confirmed they do not yet have Firebase or Render accounts. Firebase CLI 16.0.1 is installed in the local npm tool cache; projects:list returns "Failed to authenticate, have you run firebase login?". The Render connection has not been confirmed. The Render connection was offered so service creation can continue after signup.
+- Render service: https://sidequest-users-api.onrender.com ; service ID srv-dcpr45cipgvc73bnkj30.
+- Deployment dep-dcpr45kipgvc73bnkjng from ce5abeb showed **Deploy succeeded | Live** in the Render dashboard.
+- Free compute, Node 22, hw-7, npm ci --omit=dev, npm start, and /health were configured. Runtime configuration contains only Supabase's URL/publishable key, production settings, and exact frontend origins; no legacy PostgreSQL credentials or service-role key were uploaded.
+- GET /health returned 200 with {"status":"ok","service":"supabase","configured":true}.
+- Anonymous GET /users/profiles from the Firebase web.app origin returned 401 with the expected allow-origin header.
+- OPTIONS /users/profiles from each of https://disc-project-5183a.web.app and https://disc-project-5183a.firebaseapp.com returned 204 and its exact allow-origin header, allowing Authorization and Content-Type.
+- The same preflight from https://example.com returned 403 without an allow-origin header.
+- Firebase project disc-project-5183a exists. Supabase's Site URL is https://disc-project-5183a.web.app; both exact Firebase /login redirects and local port-5173 /login redirects were saved.
+- The frontend's guarded production build passed with the actual Render URL. Its .env.production and .firebaserc remain ignored.
 
-No Firebase project ID, Render service URL, successful cloud build log, or live cross-origin application check is claimed. The remaining provider/account steps and final live checks are documented in the frontend's docs/assignment-7-deployment.md.
+## Remaining verification
+
+Firebase CLI authorization is awaiting the user's action-time confirmation of Google's requested permissions. Firebase Hosting has not yet been published. An authenticated Firebase → Render → Supabase query, session restoration, and sign-out still need to be checked after publication. No live database-query or complete full-stack success is inferred from the public health endpoint.

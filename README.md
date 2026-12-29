@@ -2,7 +2,7 @@
 
 Express and Supabase API with separate configuration, controllers, middleware, and routers.
 
-**Status: implementation and local deployment checks are ready. Render has not been deployed because its account/connection is not available yet.** Work is on hw-7, based on hw-6; earlier assignment branches and the original local PostgreSQL database are preserved.
+**Status: deployed on Render's Free plan at [sidequest-users-api.onrender.com](https://sidequest-users-api.onrender.com/health).** The live health check, protected-route rejection, and exact Firebase CORS preflights passed. Work is on hw-7, based on hw-6; earlier assignment branches and the original local PostgreSQL database are preserved.
 
 ## Structure
 
@@ -36,7 +36,7 @@ The API/SDK checks cover the original routes after extraction. Deployment tests 
 
 ## Render deployment
 
-The root render.yaml selects a free Node service, branch hw-7, build command `npm ci --omit=dev`, start command `npm start`, and health check /health. It uses Node 22.
+The root render.yaml selects a free Node service, branch hw-7, build command `npm ci --omit=dev`, start command `npm start`, and health check /health. It uses Node 22. The deployed service uses the same settings and commit ce5abeb. It was created from the public repository in Render; future code releases can be initiated from its dashboard.
 
 Render supplies PORT. Production binds to 0.0.0.0 regardless of a local HOST setting. Exact HTTPS CLIENT_ORIGINS and Supabase configuration are required at startup; incomplete production configuration exits with a clear error. [Render port binding documentation](https://render.com/docs/web-services#port-binding).
 
@@ -47,7 +47,7 @@ Set these values in Render, using the actual Firebase project ID:
 | NODE_ENV | production |
 | SUPABASE_URL | Existing Supabase project URL |
 | SUPABASE_PUBLISHABLE_KEY | Existing publishable key |
-| CLIENT_ORIGINS | https://PROJECT_ID.web.app,https://PROJECT_ID.firebaseapp.com |
+| CLIENT_ORIGINS | https://disc-project-5183a.web.app,https://disc-project-5183a.firebaseapp.com |
 
 Do not copy the legacy PG credentials into Render: runtime queries use Supabase, while those local variables are only for the retained Assignment 5 scripts/tests. Keep passwords, access tokens, and .env files out of GitHub.
 
@@ -55,4 +55,4 @@ The frontend [deployment checklist](https://github.com/Sophia-code-createj/sideq
 
 ## Verification limits
 
-Assignment 6's real sign-in, joined profiles, profile create/edit, and author-linked post were verified before this refactor; see [that record](docs/assignment-6-validation.md). The refactored routes pass local regression checks. No live Render or Firebase URL is claimed until deployment and cross-origin verification succeed.
+Assignment 6's real sign-in, joined profiles, profile create/edit, and author-linked post were verified before this refactor; see [that record](docs/assignment-6-validation.md). The refactored routes pass local regression checks. Render deployment succeeded on December 29, 2026. Health returned 200/configured:true; anonymous profiles returned 401; both Firebase origins passed CORS preflight with 204; a different origin was rejected with 403. A health response does not prove a live database query. Firebase publication and authenticated cross-origin verification are still pending CLI authorization.
