@@ -2,7 +2,7 @@
 
 Express + Supabase JavaScript client, joined user profiles, Supabase Auth, owner permissions, and campus posts.
 
-**Status: the hosted Supabase project is connected, with the migration and four fictional profiles installed.** Live checks confirm email signup is enabled, email confirmation is required, and anonymous directory reads are denied. A real application signup/login and authenticated profile/posts flow still need verification. The server does not substitute fake authentication or fall back to the old database.
+**Status: the core hosted Assignment 6 flow is verified.** A real Supabase sign-in loads all four hosted profiles and their joined biographies through the protected API into React. Anonymous directory reads are denied. Own-profile/post writes, redirect settings, and the submission screenshots still need live verification. The server does not substitute fake authentication or fall back to the old database.
 
 Work is on `hw-6`, branched from Assignment 5. Assignment 5 and its working PostgreSQL CRUD API remain on `hw-5`; the backend `main` still has no code files.
 
@@ -70,7 +70,7 @@ The first two commands passed locally. SQL tests create a separate temporary dat
 
 `test:supabase` is the **live authenticated** check. The project URL and publishable key are configured locally; a dedicated confirmed test account is still required. Add `SUPABASE_TEST_EMAIL` and `SUPABASE_TEST_PASSWORD` to the ignored backend `.env`. Start the API, then run it to verify real Auth, the protected joined endpoint, private-column restrictions, and the admin guard. Credentials/tokens are not printed. The script reads data and signs out only its test session.
 
-The frontend additionally passed 10 browser fixture tests, a production build, and lint. A real hosted signup → confirmation → login → profile/posts flow must still be tested after connection.
+The frontend additionally passed 10 browser fixture tests, a production build, and lint. The real signed-in browser has now loaded the hosted joined directory. Live own-profile/post writes remain pending; fixture results are not presented as proof of those hosted operations.
 
 ## Main files
 
@@ -85,6 +85,6 @@ The frontend additionally passed 10 browser fixture tests, a production build, a
 
 Foreign keys describe relationships that Supabase can embed in one API query. Authentication establishes an account, while ownership policies decide which records it may change. Private fields need column privileges as well as row policies. The profile save RPC keeps changes to both tables in one transaction.
 
-The hosted project is now provisioned and connected. The remaining verification requires a real application account and its email confirmation. Local privilege/fixture checks and public hosted Auth checks are recorded separately from authenticated end-to-end results.
+The hosted project is provisioned and connected, and the real account/directory flow works. Further verification is currently blocked by stale or blank browser content from the computer-use connection. Local privilege/fixture checks are recorded separately from authenticated hosted observations.
 
-For submission, the draft PR from `hw-6` into `main` is open. Include screenshots of the Supabase `user_profiles` and `posts` table schemas/configuration, then finish the real account checks before marking it ready.
+For submission, the draft PR from `hw-6` into `main` is open. Include screenshots of the Supabase `user_profiles` and `posts` table schemas/configuration, and finish the remaining live checks before marking it ready.
