@@ -1,104 +1,86 @@
-# SideQuest Users API — Assignment 5
+# SideQuest API — Assignment 6
 
-A Node/Express REST API backed by a real PostgreSQL database. The React frontend lives in [sidequest](https://github.com/Sophia-code-createj/sidequest/tree/hw-5).
+Express + Supabase JavaScript client, joined user profiles, Supabase Auth, owner permissions, and campus posts.
 
-All API code lives on `hw-5`. The `main` branch has an empty initial commit and no code files, as required by the assignment.
+**Status: implementation and local tests are complete; a real Supabase project is not connected yet.** Hosted migration, signup/email confirmation, and end-to-end cloud authorization remain unverified. The server does not substitute fake authentication or fall back to the old database.
 
-## Start the API
+Work is on `hw-6`, branched from Assignment 5. Assignment 5 and its working PostgreSQL CRUD API remain on `hw-5`; the backend `main` still has no code files.
 
-Prerequisites: Node.js 22 or newer and Docker Desktop running.
+## Connect and run
+
+Follow [the complete setup checklist](docs/assignment-6-setup.md):
+
+1. Select/create a Supabase project and apply `supabase/migrations/202612290001_profiles_auth_posts.sql`.
+2. Optionally run `supabase/seed.sql` for the four fictional campus examples.
+3. Add the project URL and publishable key to the ignored backend `.env` as `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`.
+4. Configure email/password Auth and localhost login redirects in the project.
 
 ```sh
 npm ci
 npm run setup:env
-npm run db:up
-npm run db:init
-npm run db:seed
 npm run dev
 ```
 
-The setup script creates an ignored `.env` with a random local database password. Existing credentials are preserved on subsequent runs. The schema and seed commands can also be repeated: existing profiles are not replaced.
+The environment setup preserves existing values. If `.env` already exists, append any missing Supabase variables from `.env.example`. Do not use a service-role/secret key: runtime queries forward the signed-in user's token so database policies apply.
 
-- API: http://127.0.0.1:3001/users
-- Database health: http://127.0.0.1:3001/health
-- PostgreSQL: `127.0.0.1:5432`, database `sidequest`
+The frontend is [SideQuest, hw-6](https://github.com/Sophia-code-createj/sidequest/tree/hw-6). Both dev servers should run in separate terminals. API URL: http://127.0.0.1:3001.
 
-`npm run db:down` stops PostgreSQL while preserving its Docker volume. Start it again with `npm run db:up`. `npm start` runs the server without watch mode.
+Supabase provides a PostgreSQL database inside its project. This migration can extend an existing Assignment 5 users table there, or create its structure in a new project. The old local Docker database is preserved; no local records are silently uploaded. The earlier `db:*` scripts are retained for legacy Assignment 5 setup, not for provisioning Supabase Auth.
 
-If you already have PostgreSQL, configure the five `PG*` fields in `.env` and run the schema/seed commands without Docker. The Node process reads credentials through `process.env` using `dotenv`.
+## What changed
 
-## Database
+- `users.auth_user_id` connects a campus profile to the Supabase Auth UUID.
+- `user_profiles.id` is a primary key and a foreign key to `users.id`, enforcing one-to-one profiles. It adds date of birth, biography, interests, and an optional public contact address.
+- `posts.author_id` connects each plan to its author. Deleting a campus profile cascades its profile details and posts.
+- `GET /users/profiles` uses `.from('users').select('...,user_profiles(...)')`. The frontend displays the returned joined biography and interests.
+- All user routes use Supabase queries or RPC calls. Profile writes use an atomic RPC across both tables, with `auth.uid()` ownership checks.
+- `supabase.auth.getUser(token)` validates the bearer token before protected requests.
+- Database RLS, column privileges, and function permissions enforce owner/admin rules even outside the UI.
+- Login emails and birthdays are private. Only the owner RPC returns them; directory queries return a deliberately shared contact address instead.
 
-`sql/schema.sql` creates the required `users` table:
+| Endpoint | Access |
+| --- | --- |
+| `GET /health` | Public API/configuration health; not a live database health claim |
+| `GET /users/profiles`, `GET /users` | Authenticated joined directory |
+| `GET /users/me` | Own private profile |
+| `GET /users/:id` | Authenticated directory profile |
+| `POST /users` | Create one own campus profile |
+| `PUT /users/:id` | Edit own profile |
+| `DELETE /users/:id` | Owner/admin |
+| `GET /posts` | Authenticated posts with author names |
+| `POST /posts` | Authenticated account with a campus profile |
+| `DELETE /posts/:id` | Author/admin |
+| `GET /admin/stats` | Admin only |
 
-| Column                     | Type / behavior                                      |
-| -------------------------- | ---------------------------------------------------- |
-| `id`                       | `SERIAL PRIMARY KEY`                                 |
-| `first_name`, `last_name`  | Required text, up to 80 characters                   |
-| `email`                    | Required, lowercase and unique, up to 254 characters |
-| `bio`                      | Optional introduction, up to 500 characters          |
-| `major`                    | Optional major, up to 120 characters                 |
-| `graduation_year`          | Optional integer from 1900 through 2100              |
-| `created_at`, `updated_at` | Timestamps                                           |
+Administrator access comes from trusted `app_metadata.role`, not user-editable signup metadata. There is no public admin promotion endpoint.
 
-The seed command adds four fictional profiles with `example.com` emails. They live in your own PostgreSQL instance, independently from the workshop's shared API.
-
-## Endpoints
-
-| Method | Path         | Success                               |
-| ------ | ------------ | ------------------------------------- |
-| GET    | `/health`    | 200; verifies the database connection |
-| GET    | `/users`     | 200; full user array ordered by ID    |
-| GET    | `/users/:id` | 200; one user                         |
-| POST   | `/users`     | 201; created user and Location header |
-| PUT    | `/users/:id` | 200; updated user                     |
-| DELETE | `/users/:id` | 204; no response body                 |
-
-POST and PUT accept JSON:
-
-```json
-{
-  "first_name": "Alex",
-  "last_name": "Morgan",
-  "email": "alex@example.com",
-  "bio": "Looking for a study buddy.",
-  "major": "Computer Science",
-  "graduation_year": 2029
-}
-```
-
-PUT replaces editable profile fields; omitted optional fields become empty text/null. Invalid input returns 400, missing users return 404, and duplicate emails return 409. Errors are JSON objects with an `error` message. SQL queries use `$1` parameters, so user text never becomes executable SQL.
-
-## Connect the frontend
-
-In the React repository, create `.env` from `.env.example`:
-
-```dotenv
-VITE_API_URL=http://127.0.0.1:3001
-```
-
-The frontend uses `import.meta.env.VITE_API_URL`, and the API uses `process.env.PGPASSWORD` and the other database fields. **Never put database passwords or private API keys in a `VITE_` variable:** Vite exposes those values in browser code. Both repositories ignore `.env` and commit only placeholder `.env.example` files.
-
-The API listens only on loopback by default. CORS allows the Vite localhost origins configured in `CLIENT_ORIGINS`. This is the local CRUD assignment: authentication/authorization and public deployment are future work. The frontend's remembered profile ID is a convenience, not proof of ownership.
-
-## Verify
+## Verification
 
 ```sh
-curl http://127.0.0.1:3001/health
-curl http://127.0.0.1:3001/users
-npm test
+npm test           # 8 HTTP/SDK checks with an explicit Auth/PostgREST fixture server
+npm run test:db    # 6 real PostgreSQL checks for migration, joins, privacy, ownership, RLS, cascades
+npm run test:supabase
 ```
 
-Tests exercise the real Express app and PostgreSQL: create/read/update/delete, uniqueness, input validation, SQL-like text, missing rows, and CORS. Each run creates a randomly named temporary schema and removes only that schema afterward. Your directory's `public.users` records are preserved.
+The first two commands passed locally. SQL tests create a separate temporary database and a test-only auth-schema stub, then remove that database. They do not prove real Supabase Auth works and do not modify the Assignment 5 users table.
 
-Verified locally: all 8 Node test checks passed against PostgreSQL. The connected React app also passed a real browser create → refresh → update → delete round-trip; its temporary profile was removed afterward. `/health` reports a connected database, and `/users` contains the four sample profiles.
+`test:supabase` is the **live** check. It currently exits with a clear configuration blocker. Once a project is connected, use a dedicated confirmed test account and add `SUPABASE_TEST_EMAIL` and `SUPABASE_TEST_PASSWORD` to the ignored backend `.env`. Start the API, then run it to verify real Auth, the protected joined endpoint, private-column restrictions, and the admin guard. Credentials/tokens are not printed. The script reads data and signs out only its test session.
 
-## Files to read
+The frontend additionally passed 10 browser fixture tests, a production build, and lint. A real hosted signup → confirmation → login → profile/posts flow must still be tested after connection.
 
-- `src/server.js`: environment, startup, and graceful shutdown.
-- `src/app.js`: Express endpoints, CORS, and error responses.
-- `src/db.js`: PostgreSQL connection pool from `process.env`.
-- `src/validation.js`: request validation.
-- `sql/schema.sql`: table definition.
-- `scripts/`: environment setup, schema initialization, and sample data.
-- `test/api.test.js`: real database integration tests.
+## Main files
+
+- `src/app.js`: protected Express routes using Supabase.
+- `src/supabase.js`: per-request client, Auth validation, shared query selections, and errors.
+- `src/profile-validation.js`: profile/post request validation.
+- `supabase/migrations/`: schema, one-to-one relationships, RLS, private columns, and atomic functions.
+- `docs/assignment-6-setup.md`: project configuration and permission details.
+- `test/`: HTTP/SDK fixtures and real local PostgreSQL privilege tests.
+
+## Key takeaways and challenges
+
+Foreign keys describe relationships that Supabase can embed in one API query. Authentication establishes an account, while ownership policies decide which records it may change. Private fields need column privileges as well as row policies. The profile save RPC keeps changes to both tables in one transaction.
+
+The remaining challenge is project access: code and local privilege checks are ready, but a Supabase project must be created/connected before hosted signup and queries can be verified. This limitation is kept visible rather than treating fixture tests as a live integration result.
+
+For submission, open a PR from `hw-6` into `main` and include screenshots of the Supabase `user_profiles` and `posts` table schemas/configuration after the project is provisioned. Those screenshots are not available yet because the project is not connected.

@@ -16,6 +16,8 @@ try {
     "PGUSER=sidequest_app",
     `PGPASSWORD=${randomBytes(32).toString("hex")}`,
     "CLIENT_ORIGINS=http://localhost:5173,http://127.0.0.1:5173",
+    "SUPABASE_URL=",
+    "SUPABASE_PUBLISHABLE_KEY=",
     "",
   ].join("\n");
   await writeFile(envPath, contents, { mode: 0o600, flag: "wx" });

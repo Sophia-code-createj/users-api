@@ -35,7 +35,8 @@ export function userBody(body) {
   let year = body.graduation_year;
   if (year === "" || year === undefined || year === null) year = null;
   else {
-    if (!['number', 'string'].includes(typeof year)) throw new HttpError(400, 'Graduation year must be a year or null.');
+    if (!["number", "string"].includes(typeof year))
+      throw new HttpError(400, "Graduation year must be a year or null.");
     if (
       !/^\d{4}$/.test(String(year)) ||
       Number(year) < 1900 ||

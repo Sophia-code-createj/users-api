@@ -15,9 +15,12 @@
     "db:seed": "node scripts/seed-db.js",
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "test": "node --test --test-concurrency=1"
+    "test": "node --test test/api.test.js",
+    "test:db": "node --test test/migration.test.js",
+    "test:supabase": "node scripts/verify-supabase.js"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
