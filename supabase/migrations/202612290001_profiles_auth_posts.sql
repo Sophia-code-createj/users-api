@@ -2,6 +2,32 @@
 -- Existing Assignment 5 rows and their biographies are preserved.
 BEGIN;
 
+-- A new dashboard project may contain only the workshop's empty UUID draft.
+-- Match Assignment 5's integer IDs only when no records need to be converted.
+-- A populated UUID table requires a separate, explicit data migration instead.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public'
+    AND table_name = 'users' AND column_name = 'id' AND data_type = 'uuid') THEN
+    IF EXISTS (SELECT 1 FROM public.users) THEN
+      RAISE EXCEPTION 'Existing UUID users require an explicit data migration; no records were changed' USING ERRCODE = '22023';
+    END IF;
+    ALTER TABLE public.users ALTER COLUMN id DROP DEFAULT;
+    ALTER TABLE public.users ALTER COLUMN id TYPE INTEGER USING NULL::INTEGER;
+    CREATE SEQUENCE IF NOT EXISTS public.users_id_seq OWNED BY public.users.id;
+    ALTER TABLE public.users ALTER COLUMN id SET DEFAULT nextval('public.users_id_seq'::regclass);
+    ALTER TABLE public.users ALTER COLUMN first_name TYPE VARCHAR(80);
+    ALTER TABLE public.users ALTER COLUMN last_name TYPE VARCHAR(80);
+    ALTER TABLE public.users ALTER COLUMN email TYPE VARCHAR(254);
+    ALTER TABLE public.users ALTER COLUMN created_at SET NOT NULL;
+    ALTER TABLE public.users ADD COLUMN IF NOT EXISTS bio VARCHAR(500) NOT NULL DEFAULT '';
+    ALTER TABLE public.users ADD COLUMN IF NOT EXISTS major VARCHAR(120) NOT NULL DEFAULT '';
+    ALTER TABLE public.users ADD COLUMN IF NOT EXISTS graduation_year INTEGER CHECK (graduation_year BETWEEN 1900 AND 2100);
+    ALTER TABLE public.users ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+  END IF;
+END;
+$$;
+
 CREATE TABLE IF NOT EXISTS public.users (
   id SERIAL PRIMARY KEY,
   first_name VARCHAR(80) NOT NULL CHECK (length(trim(first_name)) > 0),

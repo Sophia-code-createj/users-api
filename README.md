@@ -2,7 +2,7 @@
 
 Express + Supabase JavaScript client, joined user profiles, Supabase Auth, owner permissions, and campus posts.
 
-**Status: implementation and local tests are complete; a real Supabase project is not connected yet.** Hosted migration, signup/email confirmation, and end-to-end cloud authorization remain unverified. The server does not substitute fake authentication or fall back to the old database.
+**Status: the hosted Supabase project is connected, with the migration and four fictional profiles installed.** Live checks confirm email signup is enabled, email confirmation is required, and anonymous directory reads are denied. A real application signup/login and authenticated profile/posts flow still need verification. The server does not substitute fake authentication or fall back to the old database.
 
 Work is on `hw-6`, branched from Assignment 5. Assignment 5 and its working PostgreSQL CRUD API remain on `hw-5`; the backend `main` still has no code files.
 
@@ -26,6 +26,8 @@ The environment setup preserves existing values. If `.env` already exists, appen
 The frontend is [SideQuest, hw-6](https://github.com/Sophia-code-createj/sidequest/tree/hw-6). Both dev servers should run in separate terminals. API URL: http://127.0.0.1:3001.
 
 Supabase provides a PostgreSQL database inside its project. This migration can extend an existing Assignment 5 users table there, or create its structure in a new project. The old local Docker database is preserved; no local records are silently uploaded. The earlier `db:*` scripts are retained for legacy Assignment 5 setup, not for provisioning Supabase Auth.
+
+The migration also accepts an empty UUID workshop draft table and adapts it to Assignment 5's integer IDs. It refuses to convert a populated UUID table, preserving its rows for an explicit data migration.
 
 ## What changed
 
@@ -56,15 +58,17 @@ Administrator access comes from trusted `app_metadata.role`, not user-editable s
 
 ## Verification
 
+See [the current verification record](docs/assignment-6-validation.md) for hosted observations and the remaining account/configuration checks.
+
 ```sh
 npm test           # 8 HTTP/SDK checks with an explicit Auth/PostgREST fixture server
-npm run test:db    # 6 real PostgreSQL checks for migration, joins, privacy, ownership, RLS, cascades
+npm run test:db    # 7 real PostgreSQL checks, including empty/populated UUID draft handling
 npm run test:supabase
 ```
 
 The first two commands passed locally. SQL tests create a separate temporary database and a test-only auth-schema stub, then remove that database. They do not prove real Supabase Auth works and do not modify the Assignment 5 users table.
 
-`test:supabase` is the **live** check. It currently exits with a clear configuration blocker. Once a project is connected, use a dedicated confirmed test account and add `SUPABASE_TEST_EMAIL` and `SUPABASE_TEST_PASSWORD` to the ignored backend `.env`. Start the API, then run it to verify real Auth, the protected joined endpoint, private-column restrictions, and the admin guard. Credentials/tokens are not printed. The script reads data and signs out only its test session.
+`test:supabase` is the **live authenticated** check. The project URL and publishable key are configured locally; a dedicated confirmed test account is still required. Add `SUPABASE_TEST_EMAIL` and `SUPABASE_TEST_PASSWORD` to the ignored backend `.env`. Start the API, then run it to verify real Auth, the protected joined endpoint, private-column restrictions, and the admin guard. Credentials/tokens are not printed. The script reads data and signs out only its test session.
 
 The frontend additionally passed 10 browser fixture tests, a production build, and lint. A real hosted signup → confirmation → login → profile/posts flow must still be tested after connection.
 
@@ -81,6 +85,6 @@ The frontend additionally passed 10 browser fixture tests, a production build, a
 
 Foreign keys describe relationships that Supabase can embed in one API query. Authentication establishes an account, while ownership policies decide which records it may change. Private fields need column privileges as well as row policies. The profile save RPC keeps changes to both tables in one transaction.
 
-The remaining challenge is project access: code and local privilege checks are ready, but a Supabase project must be created/connected before hosted signup and queries can be verified. This limitation is kept visible rather than treating fixture tests as a live integration result.
+The hosted project is now provisioned and connected. The remaining verification requires a real application account and its email confirmation. Local privilege/fixture checks and public hosted Auth checks are recorded separately from authenticated end-to-end results.
 
-For submission, open a PR from `hw-6` into `main` and include screenshots of the Supabase `user_profiles` and `posts` table schemas/configuration after the project is provisioned. Those screenshots are not available yet because the project is not connected.
+For submission, the draft PR from `hw-6` into `main` is open. Include screenshots of the Supabase `user_profiles` and `posts` table schemas/configuration, then finish the real account checks before marking it ready.

@@ -32,8 +32,16 @@ test("migration and Supabase-style database privileges work in real PostgreSQL",
     ),
     "utf8",
   );
-  await db.query(sql);
-  await db.query(sql);
+  await t.test("adapts an empty UUID workshop draft but preserves populated drafts", async () => {
+    await db.query("CREATE TABLE public.users(id UUID PRIMARY KEY DEFAULT gen_random_uuid(), first_name TEXT NOT NULL, last_name TEXT NOT NULL, email TEXT UNIQUE NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW()); INSERT INTO public.users(first_name,last_name,email) VALUES ('Draft','Student','draft@example.com')");
+    await assert.rejects(db.query(sql), { code: "22023" });
+    await db.query("ROLLBACK");
+    assert.equal((await db.query("SELECT email FROM public.users")).rows[0].email, "draft@example.com");
+    await db.query("TRUNCATE public.users");
+    await db.query(sql);
+    await db.query(sql);
+    assert.equal((await db.query("SELECT data_type FROM information_schema.columns WHERE table_schema='public' AND table_name='users' AND column_name='id'")).rows[0].data_type, "integer");
+  });
   const alice = randomUUID(),
     bob = randomUUID(),
     administrator = randomUUID();
