@@ -55,4 +55,6 @@ The frontend [deployment checklist](https://github.com/Sophia-code-createj/sideq
 
 ## Verification limits
 
-Assignment 6's real sign-in, joined profiles, profile create/edit, and author-linked post were verified before this refactor; see [that record](docs/assignment-6-validation.md). The refactored routes pass local regression checks. Render deployment succeeded on December 29, 2026. Health returned 200/configured:true; anonymous profiles returned 401; both Firebase origins passed CORS preflight with 204; a different origin was rejected with 403. A health response does not prove a live database query. Firebase publication and authenticated cross-origin verification are still pending CLI authorization.
+Assignment 6's real sign-in, joined profiles, profile create/edit, and author-linked post were verified before this refactor; see [that record](docs/assignment-6-validation.md). The refactored routes pass local regression checks. Render deployment succeeded on December 29, 2026. Health returned 200/configured:true; anonymous profiles returned 401; both Firebase origins passed CORS preflight with 204; a different origin was rejected with 403. A health response does not prove a live database query.
+
+The [Firebase frontend](https://disc-project-5183a.web.app) is also published. Its SPA routes and deployed JavaScript passed live HTTP checks, and the guest login page rendered correctly. Authenticated cross-origin verification is waiting for the owner to sign into the new production origin.

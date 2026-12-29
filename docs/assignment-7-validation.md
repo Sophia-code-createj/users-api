@@ -35,4 +35,6 @@ The total is 32 automated checks plus five Hosting emulator HTTP checks. They in
 
 ## Remaining verification
 
-Firebase CLI authorization is awaiting the user's action-time confirmation of Google's requested permissions. Firebase Hosting has not yet been published. An authenticated Firebase → Render → Supabase query, session restoration, and sign-out still need to be checked after publication. No live database-query or complete full-stack success is inferred from the public health endpoint.
+Firebase CLI login and project listing succeeded after restarting the failed OAuth session. Firebase Hosting then reported release complete and Deploy complete for https://disc-project-5183a.web.app . Live checks of /, /saved, /my-profile, /students/5, and /login returned 200 with the exact deployed SPA index; the built JavaScript asset returned 200 with the correct MIME type, matched the local release, and pointed to the actual Render API. Chrome displayed the production guest sign-in form and Sign in/Sign up navigation after the protected home route redirected to login. No application console errors were observed.
+
+An authenticated Firebase → Render → Supabase query, saved people, session restoration, and sign-out still need to be checked after the owner signs into this new production origin. No live database-query or complete full-stack success is inferred from the public health endpoint or static Hosting checks.
