@@ -1,8 +1,18 @@
-# SideQuest API — Assignment 7
+# SideQuest API — Assignments 5–7
 
 Express and Supabase API with separate configuration, controllers, middleware, and routers.
 
-**Status: deployed on Render's Free plan at [sidequest-users-api.onrender.com](https://sidequest-users-api.onrender.com/health).** The live health check, protected-route rejection, and exact Firebase CORS preflights passed. Work is on hw-7, based on hw-6; earlier assignment branches and the original local PostgreSQL database are preserved.
+## Submission links
+
+- **Combined backend source:** [public main branch](https://github.com/Sophia-code-createj/users-api/tree/main).
+- **Deployed Assignment 7 website:** [SideQuest on Firebase Hosting](https://disc-project-5183a.web.app/).
+- **Deployed API health:** [Render health endpoint](https://sidequest-users-api.onrender.com/health).
+
+The submission history combines Assignment 5 → Assignment 6 → Assignment 7 in their original order. The `hw-5`, `hw-6` and `hw-7` branches preserve their assignment checkpoints. Frontend source is in the separate [sidequest repository](https://github.com/Sophia-code-createj/sidequest/tree/main), so frontend and backend files are already separated.
+
+The Firebase link is the deployed full-stack Assignment 7 release. The recent Figma refresh is in the frontend's Assignments 3–4 `main` branch; this backend submission does not replace the hosted authenticated app with that earlier-stage frontend.
+
+**Status: deployed on Render's Free plan at [sidequest-users-api.onrender.com](https://sidequest-users-api.onrender.com/health).** The live health check, protected-route rejection, and exact Firebase CORS preflight passed again during submission preparation. Assignment 7's checkpoint remains on `hw-7`; submit the combined `main` branch linked above. Earlier assignment branches and the original local PostgreSQL database are preserved.
 
 ## Structure
 
@@ -34,6 +44,10 @@ npm run test:db
 
 The API/SDK checks cover the original routes after extraction. Deployment tests exercise the actual production entry point, supplied PORT, host binding, missing configuration failures, exact Firebase CORS preflights, and rejection of a different origin. SQL tests use a temporary local database and leave the original data intact.
 
+The combined submission also includes the expanded HTTP contract and validation fixtures from the project verification work. `npm test` completed with 70 passing tests and no failures. These local fixtures do not prove hosted database policies. The local SQL suite was not rerun for this submission because Docker Desktop was paused; its loopback guard prevents it from targeting a hosted database. No production data was written during these checks.
+
+The submission recheck returned 200 from the Firebase website, 200 with `configured:true` from Render `/health`, 401 from anonymous `/users/profiles`, and 204 from the exact Firebase CORS preflight. The first backend check returned a transient 502 before the successful retry, so allow time for the free service to wake up. These read-only checks do not replace the earlier authenticated verification record below.
+
 ## Render deployment
 
 The root render.yaml selects a free Node service, branch hw-7, build command `npm ci --omit=dev`, start command `npm start`, and health check /health. It uses Node 22. The deployed service uses the same settings and commit ce5abeb. It was created from the public repository in Render; future code releases can be initiated from its dashboard.
@@ -42,12 +56,12 @@ Render supplies PORT. Production binds to 0.0.0.0 regardless of a local HOST set
 
 Set these values in Render, using the actual Firebase project ID:
 
-| Variable | Value |
-| --- | --- |
-| NODE_ENV | production |
-| SUPABASE_URL | Existing Supabase project URL |
-| SUPABASE_PUBLISHABLE_KEY | Existing publishable key |
-| CLIENT_ORIGINS | https://disc-project-5183a.web.app,https://disc-project-5183a.firebaseapp.com |
+| Variable                 | Value                                                                         |
+| ------------------------ | ----------------------------------------------------------------------------- |
+| NODE_ENV                 | production                                                                    |
+| SUPABASE_URL             | Existing Supabase project URL                                                 |
+| SUPABASE_PUBLISHABLE_KEY | Existing publishable key                                                      |
+| CLIENT_ORIGINS           | https://disc-project-5183a.web.app,https://disc-project-5183a.firebaseapp.com |
 
 Do not copy the legacy PG credentials into Render: runtime queries use Supabase, while those local variables are only for the retained Assignment 5 scripts/tests. Keep passwords, access tokens, and .env files out of GitHub.
 

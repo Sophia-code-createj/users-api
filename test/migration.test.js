@@ -6,6 +6,11 @@ import pg from "pg";
 import { pool as admin, databaseConfig } from "../src/config/postgres.js";
 
 test("migration and Supabase-style database privileges work in real PostgreSQL", async (t) => {
+  // This suite creates a disposable database and must never target a hosted DB.
+  assert.ok(
+    ["localhost", "127.0.0.1", "::1"].includes(databaseConfig.host),
+    "The disposable SQL test suite requires a loopback PostgreSQL host",
+  );
   const name = `sidequest_a6_test_${randomUUID().replaceAll("-", "")}`;
   assert.match(name, /^sidequest_a6_test_[a-f0-9]{32}$/);
   await admin.query(
@@ -33,7 +38,7 @@ test("migration and Supabase-style database privileges work in real PostgreSQL",
     "utf8",
   );
   await t.test(
-    "adapts an empty UUID workshop draft but preserves populated drafts",
+    "[SQ-DB-001] adapts an empty UUID workshop draft but preserves populated drafts",
     async () => {
       await db.query(
         "CREATE TABLE public.users(id UUID PRIMARY KEY DEFAULT gen_random_uuid(), first_name TEXT NOT NULL, last_name TEXT NOT NULL, email TEXT UNIQUE NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW()); INSERT INTO public.users(first_name,last_name,email) VALUES ('Draft','Student','draft@example.com')",
@@ -88,7 +93,7 @@ test("migration and Supabase-style database privileges work in real PostgreSQL",
     );
   let aliceId, bobId, postId;
   await t.test(
-    "creates one-to-one profiles and owner-only private data atomically",
+    "[SQ-DB-002] creates one-to-one profiles and owner-only private data atomically",
     async () => {
       await asAccount(alice);
       const result = (await save("Alice")).rows[0].profile;
@@ -107,7 +112,7 @@ test("migration and Supabase-style database privileges work in real PostgreSQL",
     },
   );
   await t.test(
-    "directory joins work while direct birth-date and account-email reads fail",
+    "[SQ-DB-003] directory joins work while direct birth-date and account-email reads fail",
     async () => {
       assert.equal(
         (
@@ -131,7 +136,7 @@ test("migration and Supabase-style database privileges work in real PostgreSQL",
     },
   );
   await t.test(
-    "prevents cross-account profile edits/deletes and rolls back invalid writes",
+    "[SQ-DB-004] prevents cross-account profile edits/deletes and rolls back invalid writes",
     async () => {
       await assert.rejects(save("Stolen", aliceId), { code: "42501" });
       await assert.rejects(
@@ -155,7 +160,76 @@ test("migration and Supabase-style database privileges work in real PostgreSQL",
     },
   );
   await t.test(
-    "enforces post authorship with RLS and allows only the owner/admin to delete",
+    "[SQ-DB-007] one-to-one keys and author foreign keys reject duplicate or orphan rows",
+    async () => {
+      await assert.rejects(
+        db.query(
+          "INSERT INTO public.user_profiles(id,bio) VALUES($1,'Duplicate')",
+          [aliceId],
+        ),
+        { code: "23505" },
+      );
+      await assert.rejects(
+        db.query(
+          "INSERT INTO public.user_profiles(id,bio) VALUES(2147483647,'Orphan')",
+        ),
+        { code: "23503" },
+      );
+      await assert.rejects(
+        db.query(
+          "INSERT INTO public.posts(author_id,body) VALUES(2147483647,'Orphan plan')",
+        ),
+        { code: "23503" },
+      );
+      assert.equal(
+        (
+          await db.query(
+            "SELECT count(*)::int AS count FROM public.user_profiles",
+          )
+        ).rows[0].count,
+        2,
+      );
+    },
+  );
+  await t.test(
+    "[SQ-DB-008] a failed first profile creation rolls back both tables",
+    async () => {
+      const fresh = randomUUID();
+      await db.query(
+        "INSERT INTO auth.users(id,email) VALUES($1,'new-student@example.test')",
+        [fresh],
+      );
+      await asAccount(fresh);
+      await assert.rejects(save("Must roll back", null, "1800-01-01"), {
+        code: "23514",
+      });
+      assert.equal(
+        (
+          await db.query(
+            "SELECT count(*)::int AS count FROM public.users WHERE auth_user_id=$1",
+            [fresh],
+          )
+        ).rows[0].count,
+        0,
+      );
+      assert.equal(
+        (await actor.query("SELECT public.get_my_profile() AS profile")).rows[0]
+          .profile,
+        null,
+      );
+      assert.equal(
+        (
+          await db.query(
+            "SELECT count(*)::int AS count FROM public.user_profiles",
+          )
+        ).rows[0].count,
+        2,
+      );
+      await asAccount(bob);
+    },
+  );
+  await t.test(
+    "[SQ-DB-005] enforces post authorship with RLS and allows only the owner/admin to delete",
     async () => {
       await asAccount(alice);
       postId = (
@@ -191,7 +265,56 @@ test("migration and Supabase-style database privileges work in real PostgreSQL",
     },
   );
   await t.test(
-    "cascades owned profiles/posts and refuses anonymous access",
+    "[SQ-DB-009] trusted admin can delete another profile but cannot edit it or delete its Auth account",
+    async () => {
+      await asAccount(bob);
+      await actor.query(
+        "INSERT INTO public.posts(author_id,body) VALUES($1,'Bob plan')",
+        [bobId],
+      );
+      await asAccount(administrator);
+      await assert.rejects(save("Admin must not edit Bob", bobId), {
+        code: "42501",
+      });
+      assert.equal(
+        (
+          await actor.query("SELECT public.delete_profile($1) AS removed", [
+            bobId,
+          ])
+        ).rows[0].removed,
+        true,
+      );
+      assert.equal(
+        (
+          await db.query(
+            "SELECT count(*)::int AS count FROM public.user_profiles WHERE id=$1",
+            [bobId],
+          )
+        ).rows[0].count,
+        0,
+      );
+      assert.equal(
+        (
+          await db.query(
+            "SELECT count(*)::int AS count FROM public.posts WHERE author_id=$1",
+            [bobId],
+          )
+        ).rows[0].count,
+        0,
+      );
+      assert.equal(
+        (
+          await db.query(
+            "SELECT count(*)::int AS count FROM auth.users WHERE id=$1",
+            [bob],
+          )
+        ).rows[0].count,
+        1,
+      );
+    },
+  );
+  await t.test(
+    "[SQ-DB-006] cascades owned profiles/posts and refuses anonymous access",
     async () => {
       await asAccount(alice);
       await actor.query(
@@ -230,6 +353,16 @@ test("migration and Supabase-style database privileges work in real PostgreSQL",
       await assert.rejects(actor.query("SELECT public.get_my_profile()"), {
         code: "42501",
       });
+      await assert.rejects(actor.query("SELECT id FROM public.user_profiles"), {
+        code: "42501",
+      });
+      await assert.rejects(actor.query("SELECT id FROM public.posts"), {
+        code: "42501",
+      });
+      await assert.rejects(
+        actor.query("SELECT public.delete_profile($1)", [bobId]),
+        { code: "42501" },
+      );
       await actor.query("RESET ROLE");
     },
   );

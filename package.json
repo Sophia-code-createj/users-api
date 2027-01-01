@@ -15,7 +15,7 @@
     "db:seed": "node scripts/seed-db.js",
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
-    "test": "node --test test/api.test.js test/deployment.test.js",
+    "test": "node --test test/api.test.js test/deployment.test.js test/verification.test.js",
     "test:db": "node --test test/migration.test.js",
     "test:supabase": "node scripts/verify-supabase.js"
   },

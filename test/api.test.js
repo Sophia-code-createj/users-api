@@ -132,7 +132,7 @@ test("Supabase SDK integration, authentication, joins, permissions and REST erro
   };
 
   await t.test(
-    "blocks missing/invalid sessions and verifies the token with Auth",
+    "[SQ-SDK-001] blocks missing/invalid sessions and verifies the token with Auth",
     async () => {
       assert.equal((await fetch(`${base}/users/profiles`)).status, 401);
       assert.equal(
@@ -148,7 +148,7 @@ test("Supabase SDK integration, authentication, joins, permissions and REST erro
     },
   );
   await t.test(
-    "uses the SDK nested select and the caller token for the joined endpoint",
+    "[SQ-SDK-002] uses the SDK nested select and the caller token for the joined endpoint",
     async () => {
       const response = await fetch(`${base}/users/profiles`, options());
       assert.equal(response.status, 200);
@@ -165,7 +165,7 @@ test("Supabase SDK integration, authentication, joins, permissions and REST erro
     },
   );
   await t.test(
-    "keeps /me and /profiles ahead of the numeric ID route",
+    "[SQ-SDK-003] keeps /me and /profiles ahead of the numeric ID route",
     async () => {
       assert.equal((await fetch(`${base}/users/me`, options())).status, 200);
       assert.equal((await fetch(`${base}/users/1`, options())).status, 200);
@@ -177,7 +177,7 @@ test("Supabase SDK integration, authentication, joins, permissions and REST erro
     },
   );
   await t.test(
-    "creates/updates through atomic RPC and maps permission errors",
+    "[SQ-SDK-004] creates/updates through atomic RPC and maps permission errors",
     async () => {
       assert.equal(
         (await fetch(`${base}/users`, options("test-alice", "POST", input)))
@@ -212,7 +212,7 @@ test("Supabase SDK integration, authentication, joins, permissions and REST erro
     },
   );
   await t.test(
-    "validates dates, interests, bodies and posts before database calls",
+    "[SQ-SDK-005] validates dates, interests, bodies and posts before database calls",
     async () => {
       for (const extra of [
         { date_of_birth: "2000-02-31" },
@@ -243,7 +243,7 @@ test("Supabase SDK integration, authentication, joins, permissions and REST erro
     },
   );
   await t.test(
-    "joins post authors and restricts post deletion and admin endpoints",
+    "[SQ-SDK-006] joins post authors and restricts post deletion and admin endpoints",
     async () => {
       assert.equal((await fetch(`${base}/posts`, options())).status, 200);
       assert.equal(
@@ -278,7 +278,7 @@ test("Supabase SDK integration, authentication, joins, permissions and REST erro
     },
   );
   await t.test(
-    "returns useful upstream errors without leaking provider details",
+    "[SQ-SDK-007] returns useful upstream errors without leaking provider details",
     async () => {
       joinedFailure = true;
       const response = await fetch(`${base}/users/profiles`, options());

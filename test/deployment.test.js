@@ -16,7 +16,7 @@ const production = {
   SUPABASE_PUBLISHABLE_KEY: "sb_publishable_fixture",
 };
 
-test("production honors the platform port and listens on all interfaces", () => {
+test("[SQ-DEP-001] production honors the platform port and listens on all interfaces", () => {
   assert.deepEqual(serverConfig(production), {
     port: 10000,
     host: "0.0.0.0",
@@ -28,7 +28,7 @@ test("production honors the platform port and listens on all interfaces", () => 
   assert.equal(serverConfig({}).host, "127.0.0.1");
 });
 
-test("production fails clearly for missing service configuration and unsafe origins", () => {
+test("[SQ-DEP-002] production fails clearly for missing service configuration and unsafe origins", () => {
   for (const change of [
     { PORT: "not-a-port" },
     { CLIENT_ORIGINS: "" },
@@ -40,7 +40,7 @@ test("production fails clearly for missing service configuration and unsafe orig
     assert.throws(() => serverConfig({ ...production, ...change }));
 });
 
-test("Firebase preflights work while another site's requests are rejected", async (t) => {
+test("[SQ-DEP-003] Firebase preflights work while another site's requests are rejected", async (t) => {
   const origin = "https://sidequest-fixture.web.app";
   const server = createApp({
     origins: [origin],
@@ -77,7 +77,7 @@ test("Firebase preflights work while another site's requests are rejected", asyn
   assert.equal(rejected.headers.get("access-control-allow-origin"), null);
 });
 
-test("the production entry point actually starts with a platform-supplied port", async (t) => {
+test("[SQ-DEP-004] the production entry point actually starts with a platform-supplied port", async (t) => {
   const reservation = createServer().listen(0, "127.0.0.1");
   await once(reservation, "listening");
   const port = reservation.address().port;
@@ -85,8 +85,14 @@ test("the production entry point actually starts with a platform-supplied port",
   const child = spawn(process.execPath, ["src/index.js"], {
     cwd: new URL("../", import.meta.url),
     env: {
-      ...process.env, ...production, PORT: String(port),
-      PGHOST: "", PGPORT: "", PGDATABASE: "", PGUSER: "", PGPASSWORD: "",
+      ...process.env,
+      ...production,
+      PORT: String(port),
+      PGHOST: "",
+      PGPORT: "",
+      PGDATABASE: "",
+      PGUSER: "",
+      PGPASSWORD: "",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
