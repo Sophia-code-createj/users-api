@@ -10,7 +10,7 @@ Express and Supabase API with separate configuration, controllers, middleware, a
 
 The submission history combines Assignment 5 → Assignment 6 → Assignment 7 in their original order. The `hw-5`, `hw-6` and `hw-7` branches preserve their assignment checkpoints. Frontend source is in the separate [sidequest repository](https://github.com/Sophia-code-createj/sidequest/tree/main), so frontend and backend files are already separated.
 
-The Firebase link is the deployed full-stack Assignment 7 release. The recent Figma refresh is in the frontend's Assignments 3–4 `main` branch; this backend submission does not replace the hosted authenticated app with that earlier-stage frontend.
+The Firebase site now combines the latest SideQuest Figma interface with the complete Assignment 7 application: Supabase login, protected routes, real profiles and author-linked campus posts. The frontend's public `main` branch includes that combined release. This interface update keeps the existing Render API and database authorization unchanged. See the [frontend release record](https://github.com/Sophia-code-createj/sidequest/blob/main/docs/figma-interface-release.md).
 
 **Status: deployed on Render's Free plan at [sidequest-users-api.onrender.com](https://sidequest-users-api.onrender.com/health).** The live health check, protected-route rejection, and exact Firebase CORS preflight passed again during submission preparation. Assignment 7's checkpoint remains on `hw-7`; submit the combined `main` branch linked above. Earlier assignment branches and the original local PostgreSQL database are preserved.
 
